@@ -19,12 +19,7 @@ import type { RouteRecordRaw } from 'vue-router';
 
 const routes = [
   {
-    path: '/',
-    component: () => import('layouts/MainLayout.vue'),
-    children: [
-      { path: '', component: () => import('pages/ClientsList.vue') },
-      { path: '/cliente', component: () => import('pages/ClientForm.vue') }
-    ]
+    
   }
 ]
 export default routes
