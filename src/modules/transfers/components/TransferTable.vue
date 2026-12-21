@@ -23,7 +23,18 @@
           icon="visibility"
           color="primary"
           aria-label="Ver detalhes do agendamento"
+          :disable="removing"
           @click.stop="emit('view', cellProps.row.id)"
+        />
+        <q-btn
+          flat
+          round
+          dense
+          icon="delete"
+          color="negative"
+          aria-label="Excluir agendamento"
+          :disable="removing"
+          @click.stop="emit('delete', cellProps.row.id)"
         />
       </q-td>
     </template>
@@ -53,10 +64,12 @@ const props = withDefaults(
   defineProps<{
     rows: TransferResponse[];
     loading?: boolean;
+    removing?: boolean;
     pagination: TablePagination;
   }>(),
   {
     loading: false,
+    removing: false,
   },
 );
 
@@ -64,6 +77,7 @@ const emit = defineEmits<{
   request: [payload: TableRequestPayload];
   'update:pagination': [value: TablePagination];
   view: [id: string];
+  delete: [id: string];
 }>();
 
 /**
@@ -130,7 +144,7 @@ const columns: QTableColumn[] = [
   },
   {
     name: 'actions',
-    label: 'Detalhes',
+    label: 'Ações',
     align: 'center',
     field: () => 'actions',
   },

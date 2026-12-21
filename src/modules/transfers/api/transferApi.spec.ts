@@ -1,12 +1,13 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { api } from 'src/modules/shared/http/httpClient';
-import { getTransferById, listTransfers, scheduleTransfer } from './transferApi';
+import { deleteTransfer, getTransferById, listTransfers, scheduleTransfer } from './transferApi';
 import type { TransferPage, TransferResponse } from '../types/transfer.types';
 
 vi.mock('src/modules/shared/http/httpClient', () => ({
   api: {
     get: vi.fn(),
     post: vi.fn(),
+    delete: vi.fn(),
   },
 }));
 
@@ -25,6 +26,7 @@ describe('transferApi', () => {
   beforeEach(() => {
     vi.mocked(api.post).mockReset();
     vi.mocked(api.get).mockReset();
+    vi.mocked(api.delete).mockReset();
   });
 
   it('agenda transferência com o contrato de requisição definido', async () => {
@@ -74,5 +76,13 @@ describe('transferApi', () => {
 
     expect(api.get).toHaveBeenCalledWith(`/api/transfers/${transfer.id}`);
     expect(result).toEqual(transfer);
+  });
+
+  it('exclui o agendamento pelo identificador na rota correta', async () => {
+    vi.mocked(api.delete).mockResolvedValueOnce({ data: null });
+
+    await deleteTransfer(transfer.id);
+
+    expect(api.delete).toHaveBeenCalledWith(`/api/transfers/${transfer.id}`);
   });
 });

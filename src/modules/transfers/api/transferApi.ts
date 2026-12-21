@@ -32,3 +32,8 @@ export async function getTransferById(id: string): Promise<TransferResponse> {
   const { data } = await api.get<TransferResponse>(`${TRANSFERS_ENDPOINT}/${id}`);
   return data;
 }
+
+/** Exclui um agendamento pelo identificador. */
+export async function deleteTransfer(id: string): Promise<void> {
+  await api.delete(`${TRANSFERS_ENDPOINT}/${id}`);
+}

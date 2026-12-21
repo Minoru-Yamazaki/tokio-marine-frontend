@@ -1,6 +1,6 @@
 import { computed, ref } from 'vue';
 import { extractApiError } from 'src/modules/shared/http/httpClient';
-import { listTransfers } from '../api/transferApi';
+import { deleteTransfer, listTransfers } from '../api/transferApi';
 import type { TransferResponse } from '../types/transfer.types';
 
 /** Estado de paginação consumido pelo QTable em modo server-side. */
@@ -35,6 +35,8 @@ export function useTransferList() {
   const transfers = ref<TransferResponse[]>([]);
   const loading = ref(false);
   const errorMessage = ref<string | null>(null);
+  const removing = ref(false);
+  const removeError = ref<string | null>(null);
 
   const pagination = ref<TablePagination>({
     page: 1,
@@ -95,14 +97,51 @@ export function useTransferList() {
     await fetchPage();
   }
 
+  /**
+   * Exclui um agendamento e atualiza o extrato em seguida.
+   * Retorna indicação de sucesso para que a página apresente o feedback adequado.
+   */
+  async function removeTransfer(id: string): Promise<boolean> {
+    if (removing.value) {
+      return false;
+    }
+
+    removing.value = true;
+    removeError.value = null;
+
+    try {
+      await deleteTransfer(id);
+
+      // Quando o último registro da página é removido, recarrega a página
+      // anterior para não exibir uma página vazia fora do intervalo válido.
+      if (transfers.value.length === 1 && pagination.value.page > 1) {
+        pagination.value = {
+          ...pagination.value,
+          page: pagination.value.page - 1,
+        };
+      }
+
+      await fetchPage();
+      return true;
+    } catch (failure: unknown) {
+      removeError.value = extractApiError(failure).message;
+      return false;
+    } finally {
+      removing.value = false;
+    }
+  }
+
   return {
     transfers,
     loading,
     errorMessage,
+    removing,
+    removeError,
     isEmpty,
     pagination,
     fetchPage,
     onRequest,
     retry,
+    removeTransfer,
   };
 }

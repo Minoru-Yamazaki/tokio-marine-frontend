@@ -1,6 +1,7 @@
 import { mount } from '@vue/test-utils';
 import {
   Quasar,
+  Dialog,
   Notify,
   QBanner,
   QBtn,
@@ -43,8 +44,8 @@ const quasarComponents = {
 };
 
 /**
- * Monta componentes Vue com o plugin Quasar instalado, incluindo o plugin
- * Notify e o registro global dos componentes Q* utilizados nos testes.
+ * Monta componentes Vue com o plugin Quasar instalado, incluindo os plugins
+ * Dialog e Notify e o registro global dos componentes Q* utilizados nos testes.
  */
 export function mountWithQuasar(
   component: Parameters<typeof mount>[0],
@@ -61,7 +62,7 @@ export function mountWithQuasar(
       directives: {
         ClosePopup,
       },
-      plugins: [...(options.global?.plugins ?? []), [Quasar, { plugins: { Notify } }]],
+      plugins: [...(options.global?.plugins ?? []), [Quasar, { plugins: { Dialog, Notify } }]],
     },
   });
 }

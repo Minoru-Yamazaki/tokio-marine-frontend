@@ -44,7 +44,7 @@ describe('TransferTable', () => {
     expect(headers).toContain('Valor total');
     expect(headers).toContain('Data da transferência');
     expect(headers).toContain('Data do agendamento');
-    expect(headers).toContain('Detalhes');
+    expect(headers).toContain('Ações');
   });
 
   it('renderiza os registros com valores e datas formatados', () => {
@@ -72,6 +72,22 @@ describe('TransferTable', () => {
     await detailButtons[0]?.trigger('click');
 
     const emitted = wrapper.emitted('view');
+    expect(emitted).toHaveLength(1);
+    expect(emitted?.[0]).toEqual([transfer.id]);
+  });
+
+  it('emite delete com o identificador ao acionar a ação de exclusão', async () => {
+    const wrapper = mountTable([transfer]);
+
+    const deleteButtons = wrapper
+      .findAll('button')
+      .filter((button) => button.attributes('aria-label') === 'Excluir agendamento');
+
+    expect(deleteButtons.length).toBeGreaterThan(0);
+
+    await deleteButtons[0]?.trigger('click');
+
+    const emitted = wrapper.emitted('delete');
     expect(emitted).toHaveLength(1);
     expect(emitted?.[0]).toEqual([transfer.id]);
   });
