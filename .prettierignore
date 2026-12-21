@@ -1,0 +1,10 @@
+dist
+node_modules
+.quasar
+src-cordova
+src-capacitor
+src-electron
+src-bex
+package-lock.json
+pnpm-lock.yaml
+.kiro
